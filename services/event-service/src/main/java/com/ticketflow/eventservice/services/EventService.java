@@ -1,6 +1,7 @@
 package com.ticketflow.eventservice.services;
 
 import com.ticketflow.eventservice.entities.Event;
+import com.ticketflow.eventservice.kafka.EventProducer;
 import com.ticketflow.eventservice.repos.EventRepository;
 import org.springframework.stereotype.Service;
 
@@ -11,9 +12,11 @@ import java.util.Optional;
 public class EventService {
 
     private final EventRepository repo;
+    private final EventProducer eventProducer;
 
-    public EventService(EventRepository repo) {
+    public EventService(EventRepository repo, EventProducer eventProducer) {
         this.repo = repo;
+        this.eventProducer = eventProducer;
     }
 
     public List<Event> getAll() {
@@ -25,7 +28,13 @@ public class EventService {
     }
 
     public Event create(Event event) {
-        return repo.save(event);
+        Event saved = repo.save(event);
+
+        // Publication Kafka
+        String json = "{\"event\":\"EventPublished\",\"eventId\":" + saved.getId() + "}";
+        eventProducer.publishEventPublished(saved.getId(), json);
+
+        return saved;
     }
 
     public Optional<Event> update(Long id, Event eventDetails) {
@@ -45,6 +54,11 @@ public class EventService {
             return false;
         }
         repo.deleteById(id);
+
+        // Publication Kafka (annulation)
+        String json = "{\"event\":\"EventCancelled\",\"eventId\":" + id + "}";
+        eventProducer.publishEventCancelled(id, json);
+
         return true;
     }
 }
