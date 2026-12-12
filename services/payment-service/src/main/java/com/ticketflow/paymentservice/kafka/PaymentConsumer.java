@@ -1,49 +1,58 @@
 package com.ticketflow.paymentservice.kafka;
 
+import com.ticketflow.paymentservice.services.PaymentService;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
 @Service
 public class PaymentConsumer {
 
-    private final PaymentProducer paymentProducer;
+    private final PaymentService paymentService;
 
-    public PaymentConsumer(PaymentProducer paymentProducer) {
-        this.paymentProducer = paymentProducer;
+    public PaymentConsumer(PaymentService paymentService) {
+        this.paymentService = paymentService;
     }
 
     @KafkaListener(topics = "ticketflow.booking.created", groupId = "payment-service")
     public void handleBookingCreated(String message) {
         System.out.println("📥 Message reçu dans payment-service [booking.created] : " + message);
+        Long bookingId = extractLongField(message, "\"bookingId\":", 0L);
+        Double amount = extractDoubleField(message, "\"totalAmount\":", 0.0);
 
-        String bookingId = extractBookingId(message);
-        boolean paymentSuccess = true;
-
-        if (paymentSuccess) {
-            String resultJson = "{\"event\":\"PaymentSucceeded\",\"bookingId\":" + bookingId + "}";
-            paymentProducer.publishPaymentSucceeded(bookingId, resultJson);
-        } else {
-            String resultJson = "{\"event\":\"PaymentFailed\",\"bookingId\":" + bookingId + "}";
-            paymentProducer.publishPaymentFailed(bookingId, resultJson);
+        if (bookingId > 0) {
+            paymentService.processBookingPayment(bookingId, amount);
         }
     }
 
-    private String extractBookingId(String json) {
+    private Long extractLongField(String json, String key, Long defaultVal) {
         try {
-            int idx = json.indexOf("\"bookingId\":");
+            int idx = json.indexOf(key);
             if (idx != -1) {
-                String sub = json.substring(idx + 12).trim();
+                String sub = json.substring(idx + key.length()).trim();
                 StringBuilder sb = new StringBuilder();
                 for (char c : sub.toCharArray()) {
-                    if (Character.isDigit(c)) {
-                        sb.append(c);
-                    } else if (sb.length() > 0) {
-                        break;
-                    }
+                    if (Character.isDigit(c)) sb.append(c);
+                    else if (!sb.isEmpty()) break;
                 }
-                if (sb.length() > 0) return sb.toString();
+                if (!sb.isEmpty()) return Long.parseLong(sb.toString());
             }
         } catch (Exception ignored) {}
-        return "unknown";
+        return defaultVal;
+    }
+
+    private Double extractDoubleField(String json, String key, Double defaultVal) {
+        try {
+            int idx = json.indexOf(key);
+            if (idx != -1) {
+                String sub = json.substring(idx + key.length()).trim();
+                StringBuilder sb = new StringBuilder();
+                for (char c : sub.toCharArray()) {
+                    if (Character.isDigit(c) || c == '.') sb.append(c);
+                    else if (!sb.isEmpty()) break;
+                }
+                if (!sb.isEmpty()) return Double.parseDouble(sb.toString());
+            }
+        } catch (Exception ignored) {}
+        return defaultVal;
     }
 }
