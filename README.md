@@ -17,7 +17,8 @@ bookings, unreliable payment providers, and asynchronous notifications.
 - **Inter-service communication**: declarative REST clients with OpenFeign
 - **Resilience**: circuit breaker, retry, timeout, bulkhead and fallbacks (Resilience4J)
 - **Event-driven architecture**: asynchronous messaging with Apache Kafka
-- **Distributed transactions**: Saga pattern, Outbox pattern, idempotency
+- **Distributed transactions**: Saga pattern, idempotency, database-per-service (MySQL)
+- **Frontend integration**: Angular SPA with tabbed navigation and real-time status updates
 - **Containerization**: Docker and Docker Compose
 - **AI integration** *(later)*: natural-language search and RAG assistant with Spring AI
 
@@ -25,60 +26,61 @@ bookings, unreliable payment providers, and asynchronous notifications.
 
 | Module | Role | Key technology | Status |
 |---|---|---|---|
-| `customer-service` | Customer profiles (CRUD) | Spring Web, JPA | Done |
+| `customer-service` | Customer profiles (CRUD) | Spring Web, JPA, MySQL, Kafka | Done |
 | `api-gateway` | Single entry point, routing, rate limiting | Spring Cloud Gateway | Done |
 | `discovery-server` | Service registry | Eureka | Done |
-| `event-service` | Events and seats catalog | Spring Web, JPA | Done |
+| `event-service` | Events and seats catalog | Spring Web, JPA, MySQL, Kafka | Done |
 | `config-server` | Centralized configuration | Spring Cloud Config | Done |
-| `booking-service` | Booking and seat locking | OpenFeign, Resilience4J | Done |
-| `payment-service` | Simulated payment provider (random failures) | Resilience4J | Planned |
-| `notification-service` | Confirmation emails/SMS | Kafka consumer | Planned |
+| `booking-service` | Booking and seat locking | OpenFeign, Resilience4J, MySQL, Kafka | Done |
+| `payment-service` | Simulated payment provider (idempotent) | Spring Web, JPA, MySQL, Kafka | Done |
+| `notification-service` | Confirmation emails/SMS | Spring Web, JPA, MySQL, Kafka | Done |
+| `ticketflow-frontend` | User interface (Customers, Events, Bookings) | Angular, TypeScript | Done |
 | `ai-assistant-service` | Natural-language search, recommendations | Spring AI | Later |
 
 ## Roadmap
 
 Each step has a Git tag and a lesson in `docs/lessons/`.
 
-| Tag | Content |
-|---|---|
-| `step-00-setup` | Parent POM, repo structure, CI |
-| `step-01-customer-service` | First business service |
-| `step-02-gateway-static` | Gateway with static routes |
-| `step-03-discovery` | Eureka + load-balanced routing |
-| `step-04-event-service` | Second business service |
-| `step-05-config` | Config Server |
-| `step-06-booking-feign` | booking-service + OpenFeign |
-| `step-07-resilience` | payment-service + Resilience4J |
-| `step-08-kafka` | Events + notification-service |
-| `step-09-saga` | Saga, Outbox, idempotency |
-| `step-10-security` | Keycloak (customer-service integration) |
-| `step-11-observability` | Tracing and metrics |
-| `step-12-ai` | Spring AI |
+| Tag | Content | Status |
+|---|---|---|
+| `step-00-setup` | Parent POM, repo structure, CI | Done |
+| `step-01-customer-service` | First business service | Done |
+| `step-02-gateway-static` | Gateway with static routes | Done |
+| `step-03-discovery` | Eureka + load-balanced routing | Done |
+| `step-04-event-service` | Second business service | Done |
+| `step-05-config` | Config Server | Done |
+| `step-06-booking-feign` | booking-service + OpenFeign | Done |
+| `step-07-resilience` | Resilience4J (Circuit Breaker, Retry, Fallback) | Done |
+| `step-08-kafka` | Events (`payment-service` + `notification-service`) | Done |
+| `step-09-saga` | Choreography Saga, idempotency & MySQL persistence | In Progress |
+| `step-10-security` | Keycloak (customer-service integration) | Planned |
+| `step-11-observability` | Tracing and metrics | Planned |
+| `step-12-ai` | Spring AI | Later |
 
 To follow a lesson, check out its tag: `git checkout step-01-customer-service`.
 
 ## Tech stack
 
 Java 21 · Spring Boot 4 · Spring Cloud 2025.1 · Resilience4J · Apache Kafka ·
-PostgreSQL · Docker / Docker Compose · Spring AI (later)
+MySQL 8 · Angular · Docker / Docker Compose · Spring AI (later)
 
 ## Repository structure
 
     ticketflow/
-    ├── docs/            # lessons, ADRs, templates
-    ├── infra/           # docker-compose and infrastructure config
-    ├── config-repo/     # configuration served by the config server
-    └── services/        # one folder per microservice, each with its own README
+    ├── docs/                # lessons, ADRs, templates
+    ├── infra/               # docker-compose and infrastructure config
+    ├── services/            # one folder per microservice, each with its own README
+    └── ticketflow-frontend/ # Angular web application
 
 Every module is independently runnable and testable, and documents itself in
 its own `README.md`.
 
 ## Getting started
 
-Prerequisites: JDK 21, Maven (or the included wrapper), Docker.
+Prerequisites: JDK 21, Maven (or the included wrapper), Node.js, Docker.
 
-    git clone https://github.com/<your-user>/ticketflow.git
-    cd ticketflow
+    git clone https://github.com
+    cd ticketflow-abdou
     mvn clean verify
 
 ## Who is this for?
@@ -86,17 +88,11 @@ Prerequisites: JDK 21, Maven (or the included wrapper), Docker.
 Java developers who know Spring Boot basics and want to move into
 microservices, and anyone preparing for backend or architecture interviews.
 
-<!--
-## Contributing
-
-Contributions, issues and exercises are welcome. A `CONTRIBUTING.md` will be
-added soon.
--->
-
 ## License
 
 To be defined (MIT recommended for an educational project).
 
-## Author
+## Author & Contributors
 
-**AHAIDOUS Khadija**   | [GitHub](https://github.com/kahaidous>) · [LinkedIn](https://www.linkedin.com/in/khadijaahaidous)
+- **Base project**: **AHAIDOUS Khadija** | [GitHub](https://github.com/kahaidous) · [LinkedIn](https://www.linkedin.com/in/khadijaahaidous)
+- **Implementation & Extensions**: **Abdou** | [GitHub](https://github.com)
