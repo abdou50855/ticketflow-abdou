@@ -1,144 +1,96 @@
-/* --- STYLES GLOBAUX --- */
-* {
-  box-sizing: border-box;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-}
-
-body {
-  margin: 0;
-  padding: 0;
-  background-color: #f4f7f6;
-  color: #333;
-}
-
-/* --- EN-TÊTE --- */
-.main-header {
-  background-color: #2c3e50;
-  color: white;
-  padding: 20px;
-  text-align: center;
-  box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-}
-
-.main-header h1 {
-  margin: 0;
-  font-size: 24px;
-}
-
-/* --- LAYOUT --- */
-.main-content {
-  display: flex;
-  gap: 20px;
-  padding: 20px;
-  align-items: flex-start;
-}
-
-.column {
-  flex: 1;
-  background-color: white;
-  padding: 20px;
-  border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-  min-width: 300px;
-}
-
-/* --- FORMULAIRES --- */
-.form-container h3 {
+/* Styles globaux pour tous les formulaires et tableaux TicketFlow */
+.form-container h3,
+.container h2 {
   margin-top: 0;
-  color: #2c3e50;
-  border-bottom: 2px solid #3498db;
-  padding-bottom: 10px;
-  margin-bottom: 20px;
+  margin-bottom: 1.25rem;
+  color: #0f172a;
+  font-size: 1.2rem;
 }
 
 form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  margin-bottom: 20px;
+  gap: 1rem;
 }
 
 label {
   display: flex;
   flex-direction: column;
-  font-weight: bold;
-  font-size: 14px;
-  color: #555;
+  gap: 0.35rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #334155;
 }
 
-input {
-  padding: 8px 12px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  margin-top: 4px;
-  font-size: 14px;
+input,
+select {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  color: #1e293b;
+  background-color: #ffffff;
+  box-sizing: border-box;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-input:focus {
-  border-color: #3498db;
+input:focus,
+select:focus {
   outline: none;
-  box-shadow: 0 0 5px rgba(52, 152, 219, 0.3);
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
 }
 
-button {
-  padding: 10px 15px;
-  background-color: #3498db;
-  color: white;
+button[type="submit"] {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1.25rem;
+  background-color: #1e3a8a;
+  color: #ffffff;
   border: none;
-  border-radius: 4px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
   cursor: pointer;
-  font-weight: bold;
   transition: background-color 0.2s;
 }
 
-button:hover {
-  background-color: #2980b9;
+button[type="submit"]:hover:not(:disabled) {
+  background-color: #1d4ed8;
 }
 
-button:disabled {
-  background-color: #bdc3c7;
+button[type="submit"]:disabled {
+  background-color: #94a3b8;
   cursor: not-allowed;
 }
 
-button[type="button"] {
-  background-color: #95a5a6;
-}
-
-/* --- TABLEAUX --- */
 table {
   width: 100%;
   border-collapse: collapse;
-  margin-top: 15px;
-  font-size: 14px;
+  font-size: 0.92rem;
+}
+
+thead {
+  background-color: #f8fafc;
+  border-bottom: 2px solid #e2e8f0;
 }
 
 th {
-  background-color: #ecf0f1;
-  color: #2c3e50;
   text-align: left;
-  padding: 10px;
-  border-bottom: 2px solid #bdc3c7;
+  padding: 0.75rem 1rem;
+  color: #475569;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  letter-spacing: 0.5px;
 }
 
 td {
-  padding: 10px;
-  border-bottom: 1px solid #eee;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #f1f5f9;
+  color: #1e293b;
 }
 
-tr:hover {
-  background-color: #f9fbfb;
-}
-
-/* Boutons dans les tableaux */
-td button {
-  background: none;
-  color: inherit;
-  padding: 5px;
-  font-size: 16px;
-  box-shadow: none;
-}
-
-td button:hover {
-  background: none;
-  transform: scale(1.2);
+tbody tr:hover {
+  background-color: #f8fafc;
 }

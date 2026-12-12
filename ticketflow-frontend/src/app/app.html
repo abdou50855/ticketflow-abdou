@@ -1,22 +1,66 @@
 <div class="app-container">
-  <header class="main-header">
-    <h1>🎟️ TicketFlow - Gestion de Billetterie</h1>
+  <header class="navbar">
+    <div class="brand">
+      <span class="logo">🎟️</span>
+      <div>
+        <h1>TicketFlow</h1>
+        <span class="subtitle">Plateforme Microservices & Kafka</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'bookings'"
+        (click)="setTab('bookings')">
+        🎫 Réservations
+      </button>
+
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'events'"
+        (click)="setTab('events')">
+        📅 Événements
+      </button>
+
+      <button
+        class="tab-btn"
+        [class.active]="activeTab === 'customers'"
+        (click)="setTab('customers')">
+        👤 Clients
+      </button>
+    </nav>
   </header>
 
-  <main class="main-content">
-    <div class="column">
-      <app-customer-form [customerToEdit]="customerToEdit" (customerAdded)="refreshCustomers()"></app-customer-form>
-      <app-customer-list (editClicked)="onEditCustomer($event)"></app-customer-list>
-    </div>
+  <main class="page-content">
+    <!-- ONGLET RÉSERVATIONS -->
+    <section *ngIf="activeTab === 'bookings'" class="split-view">
+      <div class="panel-form">
+        <app-booking-form (bookingAdded)="refreshBookings()"></app-booking-form>
+      </div>
+      <div class="panel-list">
+        <app-booking-list></app-booking-list>
+      </div>
+    </section>
 
-    <div class="column">
-      <app-event-form [eventToEdit]="eventToEdit" (eventAdded)="refreshEvents()"></app-event-form>
-      <app-event-list (editClicked)="onEditEvent($event)"></app-event-list>
-    </div>
+    <!-- ONGLET ÉVÉNEMENTS -->
+    <section *ngIf="activeTab === 'events'" class="split-view">
+      <div class="panel-form">
+        <app-event-form [eventToEdit]="eventToEdit" (eventAdded)="refreshEvents()"></app-event-form>
+      </div>
+      <div class="panel-list">
+        <app-event-list (editClicked)="onEditEvent($event)"></app-event-list>
+      </div>
+    </section>
 
-    <div class="column">
-      <app-booking-form (bookingAdded)="refreshBookings()"></app-booking-form>
-      <app-booking-list></app-booking-list>
-    </div>
+    <!-- ONGLET CLIENTS -->
+    <section *ngIf="activeTab === 'customers'" class="split-view">
+      <div class="panel-form">
+        <app-customer-form [customerToEdit]="customerToEdit" (customerAdded)="refreshCustomers()"></app-customer-form>
+      </div>
+      <div class="panel-list">
+        <app-customer-list (editClicked)="onEditCustomer($event)"></app-customer-list>
+      </div>
+    </section>
   </main>
 </div>

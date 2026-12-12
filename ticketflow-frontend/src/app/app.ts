@@ -1,5 +1,5 @@
 import { Component, ViewChild } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { CommonModule } from '@angular/common';
 import { CustomerListComponent } from './components/customer-list/customer-list';
 import { EventListComponent } from './components/event-list/event-list';
 import { CustomerFormComponent } from './components/customer-form/customer-form';
@@ -13,7 +13,7 @@ import { Event } from './services/event';
   selector: 'app-root',
   standalone: true,
   imports: [
-    RouterOutlet,
+    CommonModule,
     CustomerListComponent,
     EventListComponent,
     CustomerFormComponent,
@@ -25,26 +25,32 @@ import { Event } from './services/event';
   styleUrl: './app.css'
 })
 export class App {
-  @ViewChild(CustomerListComponent) customerList!: CustomerListComponent;
-  @ViewChild(EventListComponent) eventList!: EventListComponent;
-  @ViewChild(BookingListComponent) bookingList!: BookingListComponent;
+  @ViewChild(CustomerListComponent) customerList?: CustomerListComponent;
+  @ViewChild(EventListComponent) eventList?: EventListComponent;
+  @ViewChild(BookingListComponent) bookingList?: BookingListComponent;
+
+  activeTab: 'bookings' | 'events' | 'customers' = 'bookings';
 
   customerToEdit: Customer | null = null;
   eventToEdit: Event | null = null;
 
+  setTab(tab: 'bookings' | 'events' | 'customers') {
+    this.activeTab = tab;
+  }
+
   refreshCustomers() {
     this.customerToEdit = null;
-    this.customerList.loadCustomers();
+    this.customerList?.loadCustomers();
   }
 
   refreshEvents() {
     this.eventToEdit = null;
-    this.eventList.loadEvents();
+    this.eventList?.loadEvents();
   }
 
   refreshBookings() {
-    this.bookingList.loadBookings();
-    setTimeout(() => this.bookingList.loadBookings(), 2000);
+    this.bookingList?.loadBookings();
+    setTimeout(() => this.bookingList?.loadBookings(), 2000);
   }
 
   onEditCustomer(customer: Customer) {

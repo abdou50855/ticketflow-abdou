@@ -1,23 +1,32 @@
 <div class="form-container">
-  <h3>Nouvelle Réservation</h3>
-  
+  <h3>🎫 Nouvelle Réservation</h3>
+
   <form [formGroup]="bookingForm" (ngSubmit)="onSubmit()">
-    
     <label>
-      ID du Client :
-      <input type="number" formControlName="customerId">
+      Client :
+      <select formControlName="customerId">
+        <option value="" disabled>-- Choisir un client --</option>
+        <option *ngFor="let c of customers" [value]="c.id">
+          #{{ c.id }} — {{ c.firstName }} {{ c.lastName }} ({{ c.email }})
+        </option>
+      </select>
     </label>
 
     <label>
-      ID de l'Événement :
-      <input type="number" formControlName="eventId">
+      Événement :
+      <select formControlName="eventId">
+        <option value="" disabled>-- Choisir un événement --</option>
+        <option *ngFor="let e of events" [value]="e.id">
+          #{{ e.id }} — {{ e.title }} ({{ e.price }} MAD)
+        </option>
+      </select>
     </label>
 
     <label>
       Quantité :
-      <input type="number" formControlName="quantity">
+      <input type="number" formControlName="quantity" min="1">
     </label>
 
-    <button type="submit" [disabled]="bookingForm.invalid">Réserver</button>
+    <button type="submit" [disabled]="bookingForm.invalid">Confirmer la réservation</button>
   </form>
 </div>

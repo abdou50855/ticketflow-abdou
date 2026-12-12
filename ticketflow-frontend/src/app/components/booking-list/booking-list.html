@@ -1,5 +1,10 @@
 <div class="container">
-  <h2>Liste des Réservations</h2>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <h2 style="margin: 0;">📋 Liste des Réservations</h2>
+    <button (click)="loadBookings()" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; cursor: pointer;">
+      🔄 Actualiser
+    </button>
+  </div>
 
   <table *ngIf="bookings.length > 0; else noBookings">
     <thead>
@@ -13,11 +18,21 @@
     </thead>
     <tbody>
       <tr *ngFor="let b of bookings">
-        <td>{{ b.id }}</td>
-        <td>{{ b.customerId }}</td>
-        <td>{{ b.eventId }}</td>
+        <td><strong>#{{ b.id }}</strong></td>
+        <td>Client #{{ b.customerId }}</td>
+        <td>Événement #{{ b.eventId }}</td>
         <td>{{ b.quantity }}</td>
-        <td>{{ b.status }}</td>
+        <td>
+          <span
+            [style.padding]="'4px 10px'"
+            [style.borderRadius]="'999px'"
+            [style.fontSize]="'0.8rem'"
+            [style.fontWeight]="'700'"
+            [style.backgroundColor]="b.status === 'CONFIRMED' ? '#dcfce7' : (b.status === 'CANCELLED' ? '#fee2e2' : '#fef3c7')"
+            [style.color]="b.status === 'CONFIRMED' ? '#166534' : (b.status === 'CANCELLED' ? '#991b1b' : '#92400e')">
+            {{ b.status }}
+          </span>
+        </td>
       </tr>
     </tbody>
   </table>
