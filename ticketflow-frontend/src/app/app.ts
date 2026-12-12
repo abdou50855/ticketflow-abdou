@@ -13,13 +13,13 @@ import { Event } from './services/event';
   selector: 'app-root',
   standalone: true,
   imports: [
-    RouterOutlet, 
-    CustomerListComponent, 
-    EventListComponent, 
-    CustomerFormComponent, 
+    RouterOutlet,
+    CustomerListComponent,
+    EventListComponent,
+    CustomerFormComponent,
     EventFormComponent,
-    BookingListComponent, // <-- Vérifie que c'est là
-    BookingFormComponent  // <-- Vérifie que c'est là
+    BookingListComponent,
+    BookingFormComponent
   ],
   templateUrl: './app.html',
   styleUrl: './app.css'
@@ -34,16 +34,17 @@ export class App {
 
   refreshCustomers() {
     this.customerToEdit = null;
-    this.customerList.loadCustomers(); 
+    this.customerList.loadCustomers();
   }
 
   refreshEvents() {
     this.eventToEdit = null;
-    this.eventList.loadEvents(); 
+    this.eventList.loadEvents();
   }
 
   refreshBookings() {
     this.bookingList.loadBookings();
+    setTimeout(() => this.bookingList.loadBookings(), 2000);
   }
 
   onEditCustomer(customer: Customer) {
