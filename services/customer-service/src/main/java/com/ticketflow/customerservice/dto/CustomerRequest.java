@@ -9,4 +9,8 @@ public record CustomerRequest(
         @NotBlank @Email String email,
         String phone,
         String role) {
+
+    public CustomerRequest(String firstName, String lastName, String email, String phone) {
+        this(firstName, lastName, email, phone, "CUSTOMER");
+    }
 }
