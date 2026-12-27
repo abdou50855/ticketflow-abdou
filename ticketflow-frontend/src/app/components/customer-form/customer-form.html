@@ -1,8 +1,7 @@
 <div class="form-container">
-  <h3>{{ isEditMode ? 'Modifier un client' : 'Ajouter un client' }}</h3>
-  
+  <h3>{{ isEditMode ? 'Modifier un utilisateur' : 'Ajouter un utilisateur / organisateur' }}</h3>
+
   <form [formGroup]="customerForm" (ngSubmit)="onSubmit()">
-    
     <label>
       Prénom :
       <input type="text" formControlName="firstName">
@@ -21,6 +20,15 @@
     <label>
       Téléphone :
       <input type="text" formControlName="phone">
+    </label>
+
+    <label>
+      Profil / Rôle :
+      <select formControlName="role">
+        <option value="CUSTOMER">Client (CUSTOMER)</option>
+        <option value="ORGANIZER">Organisateur (ORGANIZER)</option>
+        <option value="ADMIN">Administrateur (ADMIN)</option>
+      </select>
     </label>
 
     <button type="submit" [disabled]="customerForm.invalid">

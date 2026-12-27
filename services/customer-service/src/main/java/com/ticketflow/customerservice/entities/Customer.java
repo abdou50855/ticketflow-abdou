@@ -27,6 +27,9 @@ public class Customer {
 
     private String phone;
 
+    @Column(nullable = false)
+    private String role = "CUSTOMER";
+
     @Column(nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -34,18 +37,22 @@ public class Customer {
         // required by JPA
     }
 
-    public Customer(String firstName, String lastName, String email, String phone) {
+    public Customer(String firstName, String lastName, String email, String phone, String role) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.phone = phone;
+        this.role = (role == null || role.isBlank()) ? "CUSTOMER" : role.toUpperCase();
     }
 
-    public void update(String firstName, String lastName, String email, String phone) {
+    public void update(String firstName, String lastName, String email, String phone, String role) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.email = email;
         this.phone = phone;
+        if (role != null && !role.isBlank()) {
+            this.role = role.toUpperCase();
+        }
     }
 
     public Long getId() { return id; }
@@ -53,5 +60,6 @@ public class Customer {
     public String getLastName() { return lastName; }
     public String getEmail() { return email; }
     public String getPhone() { return phone; }
+    public String getRole() { return role; }
     public Instant getCreatedAt() { return createdAt; }
 }

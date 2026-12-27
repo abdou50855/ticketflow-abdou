@@ -2,8 +2,9 @@ import { Component, EventEmitter, OnInit, Output, ChangeDetectorRef } from '@ang
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { BookingService } from '../../services/booking';
-import { CustomerService, Customer } from '../../services/customer';
 import { EventService, Event } from '../../services/event';
+import { KeycloakService } from '../../services/keycloak';
+import { httpMessage } from '../../shared/format';
 
 @Component({
   selector: 'app-booking-form',
@@ -15,31 +16,33 @@ import { EventService, Event } from '../../services/event';
 export class BookingFormComponent implements OnInit {
   @Output() bookingAdded = new EventEmitter<void>();
   bookingForm: FormGroup;
-  customers: Customer[] = [];
   events: Event[] = [];
 
   constructor(
     private fb: FormBuilder,
     private bookingService: BookingService,
-    private customerService: CustomerService,
     private eventService: EventService,
+    public keycloak: KeycloakService,
     private cdr: ChangeDetectorRef
   ) {
     this.bookingForm = this.fb.group({
-      customerId: ['', Validators.required],
       eventId: ['', Validators.required],
       quantity: [1, [Validators.required, Validators.min(1)]]
     });
   }
 
-  ngOnInit(): void {
-    this.customerService.getCustomers().subscribe({
-      next: (data) => {
-        this.customers = data;
-        this.cdr.detectChanges();
-      }
-    });
+  get selectedEvent(): Event | undefined {
+    const id = Number(this.bookingForm.value.eventId);
+    return this.events.find(e => e.id === id);
+  }
 
+  get estimatedTotal(): number {
+    const ev = this.selectedEvent;
+    if (!ev || ev.free || ev.price <= 0) return 0;
+    return ev.price * Number(this.bookingForm.value.quantity || 1);
+  }
+
+  ngOnInit(): void {
     this.eventService.getEvents().subscribe({
       next: (data) => {
         this.events = data;
@@ -51,19 +54,22 @@ export class BookingFormComponent implements OnInit {
   onSubmit() {
     if (this.bookingForm.valid) {
       const payload = {
-        customerId: Number(this.bookingForm.value.customerId),
         eventId: Number(this.bookingForm.value.eventId),
         quantity: Number(this.bookingForm.value.quantity)
       };
 
       this.bookingService.createBooking(payload).subscribe({
-        next: () => {
-          this.bookingForm.reset({ customerId: '', eventId: '', quantity: 1 });
+        next: (created) => {
+          const msg = created.status === 'CONFIRMED'
+            ? '🎟️ Réservation gratuite confirmée immédiatement !'
+            : '⏳ Réservation enregistrée ! Paiement en cours de validation...';
+          alert(msg);
+          this.bookingForm.reset({ eventId: '', quantity: 1 });
           this.bookingAdded.emit();
         },
         error: (err) => {
           console.error(err);
-          alert('Erreur lors de la réservation (vérifiez le stock ou les services).');
+          alert(httpMessage(err));
         }
       });
     }

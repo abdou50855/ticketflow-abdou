@@ -6,8 +6,8 @@ public class EventResponse {
     private String venue;
     private int capacity;
     private double price;
+    private boolean free;
 
-    // Getters et Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getTitle() { return title; }
@@ -18,4 +18,6 @@ public class EventResponse {
     public void setCapacity(int capacity) { this.capacity = capacity; }
     public double getPrice() { return price; }
     public void setPrice(double price) { this.price = price; }
+    public boolean isFree() { return free || price <= 0.0; }
+    public void setFree(boolean free) { this.free = free; }
 }

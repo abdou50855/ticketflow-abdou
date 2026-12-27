@@ -8,6 +8,7 @@ export interface Customer {
   lastName: string;
   email: string;
   phone?: string;
+  role?: string;
 }
 
 @Injectable({
@@ -18,8 +19,16 @@ export class CustomerService {
 
   constructor(private http: HttpClient) {}
 
+  getMe(): Observable<Customer> {
+    return this.http.get<Customer>(`${this.apiUrl}/me`);
+  }
+
   getCustomers(): Observable<Customer[]> {
     return this.http.get<Customer[]>(this.apiUrl);
+  }
+
+  getOrganizers(): Observable<Customer[]> {
+    return this.http.get<Customer[]>(`${this.apiUrl}/organizers`);
   }
 
   createCustomer(customer: Customer): Observable<Customer> {

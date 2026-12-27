@@ -43,9 +43,11 @@
 .nav-tabs {
   display: flex;
   gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 .tab-btn {
+  text-decoration: none;
   background: rgba(255, 255, 255, 0.1);
   color: #e2e8f0;
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -66,6 +68,82 @@
   background: #ffffff;
   color: #1e3a8a;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+}
+
+.user-box {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.25rem;
+}
+
+.user-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.role-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  background: #38bdf8;
+  color: #0f172a;
+}
+
+.role-badge[data-role="ADMIN"] {
+  background: #f87171;
+  color: #ffffff;
+}
+
+.role-badge[data-role="ORGANIZER"] {
+  background: #fbbf24;
+  color: #0f172a;
+}
+
+.role-badge[data-role="CUSTOMER"] {
+  background: #4ade80;
+  color: #0f172a;
+}
+
+.login-btn {
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  padding: 0.55rem 1.15rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.login-btn:hover {
+  background: #1d4ed8;
+}
+
+.logout-btn {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fecaca;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  padding: 0.5rem 0.95rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.logout-btn:hover {
+  background: #ef4444;
+  color: #ffffff;
 }
 
 .page-content {

@@ -14,12 +14,16 @@ public class Event {
 
     private String title;
     private String description;
-    private String venue; // On simplifie : le nom du lieu directement
+    private String venue;
     private LocalDateTime date;
     private int capacity;
     private double price;
+    private String organizerUsername;
 
-    // Getters et Setters (obligatoires pour JPA)
+    public boolean isFree() {
+        return price <= 0.0;
+    }
+
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getTitle() { return title; }
@@ -33,5 +37,7 @@ public class Event {
     public int getCapacity() { return capacity; }
     public void setCapacity(int capacity) { this.capacity = capacity; }
     public double getPrice() { return price; }
-    public void setPrice(double price) { this.price = price; }
+    public void setPrice(double price) { this.price = Math.max(0.0, price); }
+    public String getOrganizerUsername() { return organizerUsername; }
+    public void setOrganizerUsername(String organizerUsername) { this.organizerUsername = organizerUsername; }
 }

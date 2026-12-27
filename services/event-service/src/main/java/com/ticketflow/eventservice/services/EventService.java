@@ -23,15 +23,24 @@ public class EventService {
         return repo.findAll();
     }
 
+    public List<Event> getByOrganizer(String organizerUsername) {
+        return repo.findByOrganizerUsername(organizerUsername);
+    }
+
     public Optional<Event> getById(Long id) {
         return repo.findById(id);
     }
 
-    public Event create(Event event) {
+    public Event create(Event event, String currentUsername, boolean isAdmin) {
+        if (!isAdmin || event.getOrganizerUsername() == null || event.getOrganizerUsername().isBlank()) {
+            event.setOrganizerUsername(currentUsername);
+        }
+        event.setPrice(Math.max(0.0, event.getPrice()));
         Event saved = repo.save(event);
 
-        // Publication Kafka
-        String json = "{\"event\":\"EventPublished\",\"eventId\":" + saved.getId() + "}";
+        String json = "{\"event\":\"EventPublished\",\"eventId\":" + saved.getId()
+                + ",\"free\":" + saved.isFree()
+                + ",\"organizer\":\"" + saved.getOrganizerUsername() + "\"}";
         eventProducer.publishEventPublished(saved.getId(), json);
 
         return saved;
@@ -44,7 +53,10 @@ public class EventService {
             event.setVenue(eventDetails.getVenue());
             event.setDate(eventDetails.getDate());
             event.setCapacity(eventDetails.getCapacity());
-            event.setPrice(eventDetails.getPrice());
+            event.setPrice(Math.max(0.0, eventDetails.getPrice()));
+            if (eventDetails.getOrganizerUsername() != null && !eventDetails.getOrganizerUsername().isBlank()) {
+                event.setOrganizerUsername(eventDetails.getOrganizerUsername());
+            }
             return repo.save(event);
         });
     }
@@ -55,7 +67,6 @@ public class EventService {
         }
         repo.deleteById(id);
 
-        // Publication Kafka (annulation)
         String json = "{\"event\":\"EventCancelled\",\"eventId\":" + id + "}";
         eventProducer.publishEventCancelled(id, json);
 

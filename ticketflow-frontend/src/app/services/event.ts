@@ -10,6 +10,8 @@ export interface Event {
   date: string;
   capacity: number;
   price: number;
+  free?: boolean;
+  organizerUsername?: string;
 }
 
 @Injectable({
@@ -22,6 +24,10 @@ export class EventService {
 
   getEvents(): Observable<Event[]> {
     return this.http.get<Event[]>(this.apiUrl);
+  }
+
+  getMyEvents(): Observable<Event[]> {
+    return this.http.get<Event[]>(`${this.apiUrl}/mine`);
   }
 
   createEvent(event: Event): Observable<Event> {

@@ -1,16 +1,20 @@
 <div class="form-container">
-  <h3>{{ isEditMode ? 'Modifier un événement' : 'Ajouter un événement' }}</h3>
-  
+  <h3>{{ isEditMode ? 'Modifier un événement' : 'Créer un événement' }}</h3>
+
   <form [formGroup]="eventForm" (ngSubmit)="onSubmit()">
-    
     <label>
       Titre :
-      <input type="text" formControlName="title">
+      <input type="text" formControlName="title" placeholder="Ex: Concert Jazz Casablanca">
+    </label>
+
+    <label>
+      Description :
+      <input type="text" formControlName="description" placeholder="Détails de l'événement">
     </label>
 
     <label>
       Lieu (Venue) :
-      <input type="text" formControlName="venue">
+      <input type="text" formControlName="venue" placeholder="Ex: Megarama, Théâtre Mohammed V...">
     </label>
 
     <label>
@@ -20,16 +24,21 @@
 
     <label>
       Capacité :
-      <input type="number" formControlName="capacity">
+      <input type="number" formControlName="capacity" min="1">
     </label>
 
-    <label>
-      Prix (€) :
-      <input type="number" formControlName="price">
+    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin: 8px 0;">
+      <input type="checkbox" formControlName="free" style="width: auto;">
+      <span>🎟️ Événement Gratuit (Entrée libre)</span>
+    </label>
+
+    <label *ngIf="!eventForm.get('free')?.value">
+      Prix (MAD) :
+      <input type="number" formControlName="price" min="0">
     </label>
 
     <button type="submit" [disabled]="eventForm.invalid">
-      {{ isEditMode ? 'Enregistrer les modifications' : 'Ajouter' }}
+      {{ isEditMode ? 'Enregistrer les modifications' : 'Publier l\'événement' }}
     </button>
 
     <button type="button" *ngIf="isEditMode" (click)="resetForm()" style="margin-left: 10px;">

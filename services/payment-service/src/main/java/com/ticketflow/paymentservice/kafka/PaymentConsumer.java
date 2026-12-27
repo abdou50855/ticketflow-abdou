@@ -15,12 +15,12 @@ public class PaymentConsumer {
 
     @KafkaListener(topics = "ticketflow.booking.created", groupId = "payment-service")
     public void handleBookingCreated(String message) {
-        System.out.println("📥 Message reçu dans payment-service [booking.created] : " + message);
+        System.out.println("📥 Réservation créée reçue dans payment-service [en attente de paiement] : " + message);
         Long bookingId = extractLongField(message, "\"bookingId\":", 0L);
         Double amount = extractDoubleField(message, "\"totalAmount\":", 0.0);
 
         if (bookingId > 0) {
-            paymentService.processBookingPayment(bookingId, amount);
+            paymentService.registerPendingPayment(bookingId, amount);
         }
     }
 

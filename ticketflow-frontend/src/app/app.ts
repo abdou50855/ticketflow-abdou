@@ -1,63 +1,54 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { CustomerListComponent } from './components/customer-list/customer-list';
-import { EventListComponent } from './components/event-list/event-list';
-import { CustomerFormComponent } from './components/customer-form/customer-form';
-import { EventFormComponent } from './components/event-form/event-form';
-import { BookingListComponent } from './components/booking-list/booking-list';
-import { BookingFormComponent } from './components/booking-form/booking-form';
-import { Customer } from './services/customer';
-import { Event } from './services/event';
+import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { CustomerService } from './services/customer';
+import { KeycloakService } from './services/keycloak';
+import { BellComponent } from './components/bell/bell';
 
 @Component({
   selector: 'app-root',
   standalone: true,
   imports: [
     CommonModule,
-    CustomerListComponent,
-    EventListComponent,
-    CustomerFormComponent,
-    EventFormComponent,
-    BookingListComponent,
-    BookingFormComponent
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    BellComponent
   ],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
-export class App {
-  @ViewChild(CustomerListComponent) customerList?: CustomerListComponent;
-  @ViewChild(EventListComponent) eventList?: EventListComponent;
-  @ViewChild(BookingListComponent) bookingList?: BookingListComponent;
+export class App implements OnInit {
+  constructor(
+    public keycloak: KeycloakService,
+    private customerService: CustomerService
+  ) {}
 
-  activeTab: 'bookings' | 'events' | 'customers' = 'bookings';
-
-  customerToEdit: Customer | null = null;
-  eventToEdit: Event | null = null;
-
-  setTab(tab: 'bookings' | 'events' | 'customers') {
-    this.activeTab = tab;
+  ngOnInit(): void {
+    if (this.keycloak.isAuthenticated()) {
+      this.customerService.getMe().subscribe({
+        error: () => {}
+      });
+    }
   }
 
-  refreshCustomers() {
-    this.customerToEdit = null;
-    this.customerList?.loadCustomers();
+  get roleLabel(): string {
+    const role = this.keycloak.getPrimaryRole();
+    if (role === 'ADMIN') return 'ADMIN';
+    if (role === 'ORGANIZER') return 'ORGANIZER';
+    if (role === 'CUSTOMER') return 'CUSTOMER';
+    return '';
   }
 
-  refreshEvents() {
-    this.eventToEdit = null;
-    this.eventList?.loadEvents();
+  get isAdmin(): boolean {
+    return this.keycloak.hasRole('ADMIN');
   }
 
-  refreshBookings() {
-    this.bookingList?.loadBookings();
-    setTimeout(() => this.bookingList?.loadBookings(), 2000);
+  get isOrganizer(): boolean {
+    return this.keycloak.hasRole('ORGANIZER');
   }
 
-  onEditCustomer(customer: Customer) {
-    this.customerToEdit = { ...customer };
-  }
-
-  onEditEvent(event: Event) {
-    this.eventToEdit = { ...event };
+  get isCustomer(): boolean {
+    return this.keycloak.hasRole('CUSTOMER');
   }
 }

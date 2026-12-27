@@ -1,31 +1,46 @@
 <div class="container">
-  <h2>Liste des Clients</h2>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <h2 style="margin: 0;">👥 Utilisateurs & Organisateurs</h2>
+    <button (click)="loadCustomers()" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; cursor: pointer;">
+      🔄 Actualiser
+    </button>
+  </div>
 
   <table *ngIf="customers.length > 0; else noClients">
     <thead>
-      <tr>
-        <th>ID</th>
-        <th>Prénom</th>
-        <th>Nom</th>
-        <th>Email</th>
-        <th>Action</th>
-      </tr>
+    <tr>
+      <th>ID</th>
+      <th>Prénom & Nom</th>
+      <th>Email</th>
+      <th>Rôle</th>
+      <th>Actions</th>
+    </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let c of customers">
-        <td>{{ c.id }}</td>
-        <td>{{ c.firstName }}</td>
-        <td>{{ c.lastName }}</td>
-        <td>{{ c.email }}</td>
-        <td>
-          <button (click)="editCustomer(c)" style="cursor: pointer; border: none; background: none;">✏️</button>
-          <button (click)="deleteCustomer(c.id)" style="color: red; cursor: pointer; border: none; background: none;">❌</button>
-        </td>
-      </tr>
+    <tr *ngFor="let c of customers">
+      <td><strong>#{{ c.id }}</strong></td>
+      <td>{{ c.firstName }} {{ c.lastName }}</td>
+      <td>{{ c.email }}</td>
+      <td>
+          <span
+            [style.padding]="'3px 10px'"
+            [style.borderRadius]="'999px'"
+            [style.fontSize]="'0.78rem'"
+            [style.fontWeight]="'700'"
+            [style.backgroundColor]="c.role === 'ADMIN' ? '#fee2e2' : (c.role === 'ORGANIZER' ? '#fef3c7' : '#dcfce7')"
+            [style.color]="c.role === 'ADMIN' ? '#991b1b' : (c.role === 'ORGANIZER' ? '#92400e' : '#166534')">
+            {{ c.role || 'CUSTOMER' }}
+          </span>
+      </td>
+      <td>
+        <button (click)="editCustomer(c)" title="Modifier" style="cursor: pointer; border: none; background: none;">✏️</button>
+        <button (click)="deleteCustomer(c.id)" title="Supprimer" style="color: red; cursor: pointer; border: none; background: none;">❌</button>
+      </td>
+    </tr>
     </tbody>
   </table>
 
   <ng-template #noClients>
-    <p>Aucun client trouvé (ou erreur de connexion).</p>
+    <p>Aucun utilisateur trouvé.</p>
   </ng-template>
 </div>

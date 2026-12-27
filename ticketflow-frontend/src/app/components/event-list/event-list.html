@@ -1,29 +1,45 @@
 <div class="container">
-  <h2>Liste des Événements</h2>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+    <h2 style="margin: 0;">{{ isOrganizerOnly ? '📅 Mes Événements créés' : '📅 Catalogue des Événements' }}</h2>
+    <button (click)="loadEvents()" style="padding: 6px 12px; border-radius: 6px; border: 1px solid #cbd5e1; background: #f8fafc; cursor: pointer;">
+      🔄 Actualiser
+    </button>
+  </div>
 
   <table *ngIf="events.length > 0; else noEvents">
     <thead>
-      <tr>
-        <th>ID</th>
-        <th>Titre</th>
-        <th>Lieu</th>
-        <th>Date</th>
-        <th>Prix</th>
-        <th>Action</th>
-      </tr>
+    <tr>
+      <th>ID</th>
+      <th>Titre</th>
+      <th>Lieu</th>
+      <th>Date</th>
+      <th>Places</th>
+      <th>Tarif</th>
+      <th *ngIf="canManage">Actions</th>
+    </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let e of events">
-        <td>{{ e.id }}</td>
-        <td>{{ e.title }}</td>
-        <td>{{ e.venue }}</td>
-        <td>{{ e.date | date:'short' }}</td>
-        <td>{{ e.price }} €</td>
-        <td>
-          <button (click)="editEvent(e)" style="cursor: pointer; border: none; background: none;">✏️</button>
-          <button (click)="deleteEvent(e.id)" style="color: red; cursor: pointer; border: none; background: none;">❌</button>
-        </td>
-      </tr>
+    <tr *ngFor="let e of events">
+      <td><strong>#{{ e.id }}</strong></td>
+      <td>
+        <div><strong>{{ e.title }}</strong></div>
+        <small *ngIf="e.description" style="color: #64748b;">{{ e.description }}</small>
+      </td>
+      <td>{{ e.venue }}</td>
+      <td>{{ e.date | date:'short' }}</td>
+      <td>{{ e.capacity }}</td>
+      <td>
+          <span *ngIf="e.free || e.price === 0"
+                style="background: #dcfce7; color: #166534; padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: 0.8rem;">
+            GRATUIT
+          </span>
+        <strong *ngIf="!e.free && e.price > 0">{{ e.price }} MAD</strong>
+      </td>
+      <td *ngIf="canManage">
+        <button (click)="editEvent(e)" title="Modifier" style="cursor: pointer; border: none; background: none;">✏️</button>
+        <button (click)="deleteEvent(e.id)" title="Supprimer" style="color: red; cursor: pointer; border: none; background: none;">❌</button>
+      </td>
+    </tr>
     </tbody>
   </table>
 

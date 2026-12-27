@@ -7,5 +7,6 @@ public record CustomerRequest(
         @NotBlank String firstName,
         @NotBlank String lastName,
         @NotBlank @Email String email,
-        String phone) {
+        String phone,
+        String role) {
 }

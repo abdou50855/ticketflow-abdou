@@ -13,7 +13,7 @@ import { CustomerService, Customer } from '../../services/customer';
 export class CustomerFormComponent implements OnChanges {
   @Output() customerAdded = new EventEmitter<void>();
   @Input() customerToEdit: Customer | null = null;
-  
+
   customerForm: FormGroup;
   isEditMode = false;
 
@@ -22,14 +22,18 @@ export class CustomerFormComponent implements OnChanges {
       firstName: ['', Validators.required],
       lastName: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
-      phone: ['']
+      phone: [''],
+      role: ['CUSTOMER', Validators.required]
     });
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['customerToEdit'] && this.customerToEdit) {
       this.isEditMode = true;
-      this.customerForm.patchValue(this.customerToEdit);
+      this.customerForm.patchValue({
+        ...this.customerToEdit,
+        role: this.customerToEdit.role || 'CUSTOMER'
+      });
     }
   }
 
@@ -38,7 +42,7 @@ export class CustomerFormComponent implements OnChanges {
       if (this.isEditMode && this.customerToEdit && this.customerToEdit.id) {
         this.customerService.updateCustomer(this.customerToEdit.id, this.customerForm.value).subscribe({
           next: () => {
-            alert('Client modifié avec succès !');
+            alert('Utilisateur modifié avec succès !');
             this.resetForm();
             this.customerAdded.emit();
           },
@@ -50,7 +54,7 @@ export class CustomerFormComponent implements OnChanges {
       } else {
         this.customerService.createCustomer(this.customerForm.value).subscribe({
           next: () => {
-            alert('Client ajouté avec succès !');
+            alert('Utilisateur ajouté avec succès !');
             this.resetForm();
             this.customerAdded.emit();
           },
@@ -66,6 +70,6 @@ export class CustomerFormComponent implements OnChanges {
   resetForm() {
     this.isEditMode = false;
     this.customerToEdit = null;
-    this.customerForm.reset();
+    this.customerForm.reset({ role: 'CUSTOMER' });
   }
 }

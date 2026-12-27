@@ -4,63 +4,63 @@
       <span class="logo">🎟️</span>
       <div>
         <h1>TicketFlow</h1>
-        <span class="subtitle">Plateforme Microservices & Kafka</span>
+        <span class="subtitle">Billetterie Sécurisée • Keycloak & Kafka</span>
       </div>
     </div>
 
     <nav class="nav-tabs">
-      <button
+      <a
         class="tab-btn"
-        [class.active]="activeTab === 'bookings'"
-        (click)="setTab('bookings')">
-        🎫 Réservations
-      </button>
-
-      <button
-        class="tab-btn"
-        [class.active]="activeTab === 'events'"
-        (click)="setTab('events')">
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }">
         📅 Événements
-      </button>
+      </a>
 
-      <button
+      <a
+        *ngIf="isCustomer"
         class="tab-btn"
-        [class.active]="activeTab === 'customers'"
-        (click)="setTab('customers')">
-        👤 Clients
-      </button>
+        routerLink="/my-bookings"
+        routerLinkActive="active">
+        🎫 Mes réservations
+      </a>
+
+      <a
+        *ngIf="isOrganizer || isAdmin"
+        class="tab-btn"
+        routerLink="/organizer"
+        routerLinkActive="active">
+        🎪 Espace organisateur
+      </a>
+
+      <a
+        *ngIf="isAdmin"
+        class="tab-btn"
+        routerLink="/admin"
+        routerLinkActive="active">
+        👥 Utilisateurs
+      </a>
     </nav>
+
+    <div class="user-box">
+      <ng-container *ngIf="keycloak.isAuthenticated(); else guestBox">
+        <app-bell></app-bell>
+        <div class="user-info">
+          <span class="user-name">👤 {{ keycloak.getUsername() }}</span>
+          <span class="role-badge" [attr.data-role]="roleLabel">
+            {{ roleLabel }}
+          </span>
+        </div>
+        <button class="logout-btn" (click)="keycloak.logout()">Se déconnecter</button>
+      </ng-container>
+
+      <ng-template #guestBox>
+        <button class="login-btn" (click)="keycloak.login()">🔐 S'identifier</button>
+      </ng-template>
+    </div>
   </header>
 
   <main class="page-content">
-    <!-- ONGLET RÉSERVATIONS -->
-    <section *ngIf="activeTab === 'bookings'" class="split-view">
-      <div class="panel-form">
-        <app-booking-form (bookingAdded)="refreshBookings()"></app-booking-form>
-      </div>
-      <div class="panel-list">
-        <app-booking-list></app-booking-list>
-      </div>
-    </section>
-
-    <!-- ONGLET ÉVÉNEMENTS -->
-    <section *ngIf="activeTab === 'events'" class="split-view">
-      <div class="panel-form">
-        <app-event-form [eventToEdit]="eventToEdit" (eventAdded)="refreshEvents()"></app-event-form>
-      </div>
-      <div class="panel-list">
-        <app-event-list (editClicked)="onEditEvent($event)"></app-event-list>
-      </div>
-    </section>
-
-    <!-- ONGLET CLIENTS -->
-    <section *ngIf="activeTab === 'customers'" class="split-view">
-      <div class="panel-form">
-        <app-customer-form [customerToEdit]="customerToEdit" (customerAdded)="refreshCustomers()"></app-customer-form>
-      </div>
-      <div class="panel-list">
-        <app-customer-list (editClicked)="onEditCustomer($event)"></app-customer-list>
-      </div>
-    </section>
+    <router-outlet></router-outlet>
   </main>
 </div>

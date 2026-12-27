@@ -18,22 +18,32 @@ public class PaymentService {
         this.paymentProducer = paymentProducer;
     }
 
-    public Payment processBookingPayment(Long bookingId, Double amount) {
-        // Idempotence : éviter de payer deux fois la même réservation
-        return paymentRepository.findByBookingId(bookingId).orElseGet(() -> {
-            boolean paymentSuccess = true;
-            String status = paymentSuccess ? "SUCCEEDED" : "FAILED";
-            Payment saved = paymentRepository.save(new Payment(bookingId, amount, status));
+    public Payment registerPendingPayment(Long bookingId, Double amount) {
+        return paymentRepository.findByBookingId(bookingId)
+                .orElseGet(() -> paymentRepository.save(new Payment(bookingId, amount, "PENDING")));
+    }
 
-            if (paymentSuccess) {
-                String resultJson = "{\"event\":\"PaymentSucceeded\",\"bookingId\":" + bookingId + ",\"paymentId\":" + saved.getId() + "}";
-                paymentProducer.publishPaymentSucceeded(String.valueOf(bookingId), resultJson);
-            } else {
-                String resultJson = "{\"event\":\"PaymentFailed\",\"bookingId\":" + bookingId + "}";
-                paymentProducer.publishPaymentFailed(String.valueOf(bookingId), resultJson);
-            }
-            return saved;
-        });
+    public Payment processBookingPayment(Long bookingId, Double amount, boolean paymentSuccess) {
+        Payment payment = paymentRepository.findByBookingId(bookingId)
+                .orElseGet(() -> new Payment(bookingId, amount, "PENDING"));
+
+        // Idempotence si déjà traité définitivement
+        if ("SUCCEEDED".equals(payment.getStatus()) || "FAILED".equals(payment.getStatus())) {
+            return payment;
+        }
+
+        payment.setAmount(amount);
+        payment.setStatus(paymentSuccess ? "SUCCEEDED" : "FAILED");
+        Payment saved = paymentRepository.save(payment);
+
+        if (paymentSuccess) {
+            String resultJson = "{\"event\":\"PaymentSucceeded\",\"bookingId\":" + bookingId + ",\"paymentId\":" + saved.getId() + "}";
+            paymentProducer.publishPaymentSucceeded(String.valueOf(bookingId), resultJson);
+        } else {
+            String resultJson = "{\"event\":\"PaymentFailed\",\"bookingId\":" + bookingId + ",\"paymentId\":" + saved.getId() + "}";
+            paymentProducer.publishPaymentFailed(String.valueOf(bookingId), resultJson);
+        }
+        return saved;
     }
 
     public List<Payment> getAllPayments() {
