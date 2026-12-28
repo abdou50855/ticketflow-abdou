@@ -36,7 +36,36 @@ public class SecurityConfig {
                 .authorizeExchange(exchanges -> exchanges
                         .pathMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .pathMatchers("/actuator/**").permitAll()
+
+                        // Events
+                        .pathMatchers(HttpMethod.GET, "/api/events/mine").hasAnyRole("ORGANIZER", "ADMIN")
                         .pathMatchers(HttpMethod.GET, "/api/events/**").permitAll()
+                        .pathMatchers(HttpMethod.POST, "/api/events/**").hasAnyRole("ORGANIZER", "ADMIN")
+                        .pathMatchers(HttpMethod.PUT, "/api/events/**").hasAnyRole("ORGANIZER", "ADMIN")
+                        .pathMatchers(HttpMethod.DELETE, "/api/events/**").hasAnyRole("ORGANIZER", "ADMIN")
+
+                        // Customers
+                        .pathMatchers(HttpMethod.GET, "/api/customers/me").authenticated()
+                        .pathMatchers(HttpMethod.GET, "/api/customers/organizers").hasRole("ADMIN")
+                        .pathMatchers(HttpMethod.GET, "/api/customers").hasAnyRole("ADMIN", "ORGANIZER")
+                        .pathMatchers(HttpMethod.GET, "/api/customers/**").authenticated()
+                        .pathMatchers(HttpMethod.POST, "/api/customers/**").hasRole("ADMIN")
+                        .pathMatchers(HttpMethod.PUT, "/api/customers/**").hasRole("ADMIN")
+                        .pathMatchers(HttpMethod.DELETE, "/api/customers/**").hasRole("ADMIN")
+
+                        // Bookings
+                        .pathMatchers(HttpMethod.GET, "/api/bookings/mine").hasAnyRole("CUSTOMER", "ADMIN")
+                        .pathMatchers(HttpMethod.GET, "/api/bookings").hasAnyRole("ADMIN", "ORGANIZER")
+                        .pathMatchers(HttpMethod.POST, "/api/bookings/**").hasAnyRole("CUSTOMER", "ADMIN")
+                        .pathMatchers(HttpMethod.PUT, "/api/bookings/*/cancel").hasAnyRole("CUSTOMER", "ADMIN")
+
+                        // Payments
+                        .pathMatchers(HttpMethod.GET, "/api/payments/**").hasAnyRole("ADMIN", "ORGANIZER", "CUSTOMER")
+                        .pathMatchers(HttpMethod.POST, "/api/payments/pay").hasAnyRole("CUSTOMER", "ADMIN")
+
+                        // Notifications
+                        .pathMatchers("/api/notifications/**").authenticated()
+
                         .anyExchange().authenticated()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
