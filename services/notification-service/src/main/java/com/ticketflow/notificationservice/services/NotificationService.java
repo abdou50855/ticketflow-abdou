@@ -1,5 +1,7 @@
 package com.ticketflow.notificationservice.services;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ticketflow.notificationservice.entities.Notification;
 import com.ticketflow.notificationservice.repos.NotificationRepository;
 import org.springframework.stereotype.Service;
@@ -12,42 +14,72 @@ import java.util.concurrent.CopyOnWriteArrayList;
 @Service
 public class NotificationService {
 
+    private record UserEmitter(String username, boolean isAdmin, SseEmitter emitter) {}
+
     private final NotificationRepository notificationRepository;
-    private final List<SseEmitter> emitters = new CopyOnWriteArrayList<>();
+    private final List<UserEmitter> emitters = new CopyOnWriteArrayList<>();
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     public NotificationService(NotificationRepository notificationRepository) {
         this.notificationRepository = notificationRepository;
     }
 
-    public SseEmitter subscribe() {
+    public SseEmitter subscribe(String username, boolean isAdmin) {
         SseEmitter emitter = new SseEmitter(0L);
-        emitters.add(emitter);
-        emitter.onCompletion(() -> emitters.remove(emitter));
-        emitter.onTimeout(() -> emitters.remove(emitter));
-        emitter.onError((e) -> emitters.remove(emitter));
+        UserEmitter userEmitter = new UserEmitter(username, isAdmin, emitter);
+        emitters.add(userEmitter);
+        emitter.onCompletion(() -> emitters.remove(userEmitter));
+        emitter.onTimeout(() -> emitters.remove(userEmitter));
+        emitter.onError((e) -> emitters.remove(userEmitter));
         return emitter;
     }
 
     public Notification recordNotification(String topic, String payload) {
-        Notification notification = new Notification(topic, payload);
+        String targetUsername = extractTargetUsername(payload);
+        Notification notification = new Notification(topic, payload, targetUsername);
         Notification saved = notificationRepository.save(notification);
         broadcast(saved);
         return saved;
     }
 
+    private String extractTargetUsername(String payload) {
+        try {
+            JsonNode root = objectMapper.readTree(payload);
+            if (root.hasNonNull("customerUsername")) {
+                return root.get("customerUsername").asText();
+            }
+            if (root.hasNonNull("username")) {
+                return root.get("username").asText();
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
     private void broadcast(Notification notification) {
-        for (SseEmitter emitter : emitters) {
+        for (UserEmitter userEmitter : emitters) {
+            boolean allowed = userEmitter.isAdmin()
+                    || (notification.getTargetUsername() != null
+                    && notification.getTargetUsername().equals(userEmitter.username()));
+
+            if (!allowed) {
+                continue;
+            }
+
             try {
-                emitter.send(SseEmitter.event()
+                userEmitter.emitter().send(SseEmitter.event()
                         .name("notification")
                         .data(notification));
             } catch (IOException e) {
-                emitters.remove(emitter);
+                emitters.remove(userEmitter);
             }
         }
     }
 
-    public List<Notification> getAllNotifications() {
-        return notificationRepository.findAll();
+    public List<Notification> getNotificationsForUser(String username, boolean isAdmin) {
+        if (isAdmin) {
+            return notificationRepository.findAllByOrderBySentAtDesc();
+        }
+        return notificationRepository.findByTargetUsernameOrderBySentAtDesc(username);
     }
 }

@@ -45,7 +45,8 @@ public class BookingService {
         if (isFreeEvent) {
             booking.setStatus("CONFIRMED");
             Booking saved = repo.save(booking);
-            String json = "{\"event\":\"BookingConfirmed\",\"bookingId\":" + saved.getId() + ",\"free\":true}";
+            String json = "{\"event\":\"BookingConfirmed\",\"bookingId\":" + saved.getId()
+                    + ",\"customerUsername\":\"" + saved.getCustomerUsername() + "\",\"free\":true}";
             eventPublisher.publishBookingConfirmed(saved.getId(), json);
             return saved;
         }
@@ -53,7 +54,9 @@ public class BookingService {
         booking.setStatus("PENDING");
         Booking saved = repo.save(booking);
 
-        String json = "{\"event\":\"BookingCreated\",\"bookingId\":" + saved.getId() + ",\"amount\":" + saved.getTotalAmount() + "}";
+        String json = "{\"event\":\"BookingCreated\",\"bookingId\":" + saved.getId()
+                + ",\"customerUsername\":\"" + saved.getCustomerUsername()
+                + "\",\"amount\":" + saved.getTotalAmount() + "}";
         eventPublisher.publishBookingCreated(saved.getId(), json);
 
         return saved;
@@ -67,7 +70,8 @@ public class BookingService {
             booking.setStatus("CONFIRMED");
             repo.save(booking);
             System.out.println("✅ Réservation " + bookingId + " confirmée !");
-            String json = "{\"event\":\"BookingConfirmed\",\"bookingId\":" + bookingId + "}";
+            String json = "{\"event\":\"BookingConfirmed\",\"bookingId\":" + bookingId
+                    + ",\"customerUsername\":\"" + booking.getCustomerUsername() + "\"}";
             eventPublisher.publishBookingConfirmed(bookingId, json);
         });
     }
@@ -80,7 +84,8 @@ public class BookingService {
             booking.setStatus("CANCELLED");
             repo.save(booking);
             System.out.println("❌ Réservation " + bookingId + " annulée !");
-            String json = "{\"event\":\"BookingCancelled\",\"bookingId\":" + bookingId + "}";
+            String json = "{\"event\":\"BookingCancelled\",\"bookingId\":" + bookingId
+                    + ",\"customerUsername\":\"" + booking.getCustomerUsername() + "\"}";
             eventPublisher.publishBookingCancelled(bookingId, json);
         });
     }
@@ -93,7 +98,8 @@ public class BookingService {
             if (!"CANCELLED".equals(booking.getStatus())) {
                 booking.setStatus("CANCELLED");
                 repo.save(booking);
-                String json = "{\"event\":\"BookingCancelled\",\"bookingId\":" + bookingId + "}";
+                String json = "{\"event\":\"BookingCancelled\",\"bookingId\":" + bookingId
+                        + ",\"customerUsername\":\"" + booking.getCustomerUsername() + "\"}";
                 eventPublisher.publishBookingCancelled(bookingId, json);
             }
             return booking;

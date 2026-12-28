@@ -14,13 +14,15 @@ public class Notification {
     private String topic;
     private String message;
     private String status; // SENT
+    private String targetUsername;
     private LocalDateTime sentAt;
 
     public Notification() {}
 
-    public Notification(String topic, String message) {
+    public Notification(String topic, String message, String targetUsername) {
         this.topic = topic;
         this.message = message;
+        this.targetUsername = targetUsername;
         this.status = "SENT";
         this.sentAt = LocalDateTime.now();
     }
@@ -36,6 +38,9 @@ public class Notification {
 
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+
+    public String getTargetUsername() { return targetUsername; }
+    public void setTargetUsername(String targetUsername) { this.targetUsername = targetUsername; }
 
     public LocalDateTime getSentAt() { return sentAt; }
     public void setSentAt(LocalDateTime sentAt) { this.sentAt = sentAt; }

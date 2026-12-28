@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { fetchEventSource } from '@microsoft/fetch-event-source';
@@ -11,8 +11,6 @@ export interface NotificationItem {
   status: string;
   sentAt: string;
 }
-
-class FatalError extends Error {}
 
 @Component({
   selector: 'app-bell',
@@ -64,14 +62,12 @@ export class BellComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    if (this.keycloak.isAuthenticated()) {
-      this.refresh();
-      this.connect();
-    }
+    this.refresh();
+    this.connectSse();
   }
 
   ngOnDestroy(): void {
-    this.disconnect();
+    this.stop?.abort();
   }
 
   toggleDropdown(): void {
@@ -84,19 +80,19 @@ export class BellComponent implements OnInit, OnDestroy {
   refresh(): void {
     this.http.get<NotificationItem[]>('/api/notifications').subscribe({
       next: (data) => {
-        this.notifications = [...data].reverse().slice(0, 15);
+        this.notifications = data;
         this.cdr.detectChanges();
       },
       error: () => {}
     });
   }
 
-  private async connect(): Promise<void> {
-    this.disconnect();
+  private async connectSse(): Promise<void> {
+    this.stop?.abort();
     const controller = new AbortController();
     this.stop = controller;
 
-    const token = await this.keycloak.updateToken(30);
+    const token = await this.keycloak.getToken();
     if (!token) return;
 
     fetchEventSource('/api/notifications/stream', {
@@ -105,7 +101,7 @@ export class BellComponent implements OnInit, OnDestroy {
       openWhenHidden: true,
       async onopen(res) {
         if (!res.ok) {
-          throw new FatalError(`stream ${res.status}`);
+          throw new Error(`SSE error: ${res.status}`);
         }
       },
       onmessage: (msg) => {
@@ -115,14 +111,10 @@ export class BellComponent implements OnInit, OnDestroy {
         }
       },
       onerror: (err) => {
-        if (err instanceof FatalError) {
+        if (controller.signal.aborted) {
           throw err;
         }
       }
-    });
-  }
-
-  private disconnect(): void {
-    this.stop?.abort();
+    }).catch(() => {});
   }
 }
