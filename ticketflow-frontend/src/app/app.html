@@ -63,4 +63,6 @@
   <main class="page-content">
     <router-outlet></router-outlet>
   </main>
+
+  <app-chat-widget *ngIf="keycloak.isAuthenticated()"></app-chat-widget>
 </div>

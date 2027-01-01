@@ -4,7 +4,7 @@ import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
 import { CustomerService } from './services/customer';
 import { KeycloakService } from './services/keycloak';
 import { BellComponent } from './components/bell/bell';
-
+import { ChatWidgetComponent } from './components/chat-widget/chat-widget';
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -13,7 +13,8 @@ import { BellComponent } from './components/bell/bell';
     RouterOutlet,
     RouterLink,
     RouterLinkActive,
-    BellComponent
+    BellComponent,
+    ChatWidgetComponent
   ],
   templateUrl: './app.html',
   styleUrl: './app.css'
