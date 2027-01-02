@@ -1,7 +1,8 @@
-import { ChangeDetectorRef, Component, ElementRef, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { AssistantService } from '../../services/assistant';
+import { KeycloakService } from '../../services/keycloak';
 
 export interface ChatMessage {
   role: 'user' | 'assistant';
@@ -16,31 +17,68 @@ export interface ChatMessage {
   templateUrl: './chat-widget.html',
   styleUrl: './chat-widget.css'
 })
-export class ChatWidgetComponent {
+export class ChatWidgetComponent implements OnInit {
   @ViewChild('messagesContainer') private messagesContainer?: ElementRef<HTMLDivElement>;
 
   isOpen = false;
   isLoading = false;
   inputText = '';
-
-  quickPrompts = [
-    'Quels sont les événements disponibles ?',
-    'Quelles sont mes réservations ?',
-    'Y a-t-il des places restantes ?'
-  ];
-
-  messages: ChatMessage[] = [
-    {
-      role: 'assistant',
-      text: 'Bonjour ! Je suis l’assistant IA TicketFlow. Pose-moi une question sur les événements, les places disponibles ou tes réservations.',
-      time: new Date()
-    }
-  ];
+  quickPrompts: string[] = [];
+  messages: ChatMessage[] = [];
 
   constructor(
     private assistantService: AssistantService,
+    private keycloak: KeycloakService,
     private cdr: ChangeDetectorRef
   ) {}
+
+  ngOnInit(): void {
+    this.initForCurrentRole();
+  }
+
+  private initForCurrentRole(): void {
+    const role = this.keycloak.getPrimaryRole();
+    if (role === 'ORGANIZER') {
+      this.quickPrompts = [
+        'Quels événements sont publiés ?',
+        'Combien de places restent sur les événements ?',
+        'Quels sont les tarifs en MAD ?'
+      ];
+      this.messages = [
+        {
+          role: 'assistant',
+          text: 'Bonjour ! Je suis l’assistant IA TicketFlow (espace Organisateur). Pose-moi une question sur le catalogue d’événements, les tarifs ou les capacités restantes.',
+          time: new Date()
+        }
+      ];
+    } else if (role === 'ADMIN') {
+      this.quickPrompts = [
+        'Liste tous les événements du catalogue',
+        'Quelle est la capacité restante par événement ?',
+        'Quels événements gratuits sont disponibles ?'
+      ];
+      this.messages = [
+        {
+          role: 'assistant',
+          text: 'Bonjour ! Je suis l’assistant IA TicketFlow (espace Administrateur). Pose-moi une question sur l’ensemble des événements, leurs capacités ou leurs tarifs.',
+          time: new Date()
+        }
+      ];
+    } else {
+      this.quickPrompts = [
+        'Quels sont les événements disponibles ?',
+        'Quelles sont mes réservations ?',
+        'Y a-t-il des places restantes ?'
+      ];
+      this.messages = [
+        {
+          role: 'assistant',
+          text: 'Bonjour ! Je suis l’assistant IA TicketFlow. Pose-moi une question sur les événements, les places disponibles ou tes réservations.',
+          time: new Date()
+        }
+      ];
+    }
+  }
 
   toggle(): void {
     this.isOpen = !this.isOpen;

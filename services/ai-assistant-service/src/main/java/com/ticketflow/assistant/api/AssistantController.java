@@ -15,6 +15,9 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Collection;
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/assistant")
 public class AssistantController {
@@ -50,8 +53,9 @@ public class AssistantController {
             trimmed = trimmed.substring(0, maxLength);
         }
 
+        String role = resolvePrimaryRole(jwt);
         try {
-            String answer = service.reply(subject, jwt.getTokenValue(), trimmed);
+            String answer = service.reply(subject, role, jwt.getTokenValue(), trimmed);
             return ResponseEntity.ok(new ChatResponse(answer));
         } catch (RestClientException ex) {
             log.warn("assistant.downstream_error subject={} error={}", subject, ex.getMessage());
@@ -71,8 +75,9 @@ public class AssistantController {
                     "Trop de requêtes. Réessayez dans une minute.");
         }
 
+        String role = resolvePrimaryRole(jwt);
         try {
-            Recommendations reco = service.recommend(subject, jwt.getTokenValue(), request.criteria().trim());
+            Recommendations reco = service.recommend(subject, role, jwt.getTokenValue(), request.criteria().trim());
             return ResponseEntity.ok(reco);
         } catch (RestClientException ex) {
             log.warn("assistant.downstream_error subject={} error={}", subject, ex.getMessage());
@@ -85,6 +90,19 @@ public class AssistantController {
     public ResponseEntity<Void> reset(@AuthenticationPrincipal Jwt jwt) {
         service.reset(jwt.getSubject());
         return ResponseEntity.noContent().build();
+    }
+
+    private static String resolvePrimaryRole(Jwt jwt) {
+        Map<String, Object> realmAccess = jwt.getClaimAsMap("realm_access");
+        if (realmAccess != null && realmAccess.get("roles") instanceof Collection<?> roles) {
+            if (roles.contains("ADMIN")) {
+                return "ADMIN";
+            }
+            if (roles.contains("ORGANIZER")) {
+                return "ORGANIZER";
+            }
+        }
+        return "CUSTOMER";
     }
 
     public record ChatRequest(@NotBlank @Size(max = 2000) String message) {}

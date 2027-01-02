@@ -20,17 +20,16 @@ public class AssistantService {
 
     private static final Logger log = LoggerFactory.getLogger(AssistantService.class);
 
-    private static final String SYSTEM_PROMPT = """
+    private static final String BASE_PROMPT = """
             Tu es l'assistant en lecture seule de TicketFlow, une billetterie en ligne.
             La date du jour est %s. Réponds en français, brièvement et factuellement.
             Tous les prix et montants sont exprimés en dirhams marocains (MAD) : affiche toujours
             « MAD » (jamais € ni EUR).
-            Tu peux chercher des événements, vérifier le nombre de places restantes et
-            consulter les réservations de l'utilisateur courant.
+            %s
             Appelle systématiquement l'outil approprié à chaque demande concernant les
-            événements, les disponibilités ou les réservations (ne te fie jamais à une
-            réponse précédente en mémoire pour ces données dynamiques).
-            Tu ne peux NI créer, NI modifier, NI annuler une réservation, ni déclencher
+            événements ou les disponibilités (ne te fie jamais à une réponse précédente en
+            mémoire pour ces données dynamiques).
+            Tu ne peux NI créer, NI modifier, NI annuler une réservation ou un événement, ni déclencher
             un paiement : pour cela, oriente l'utilisateur vers l'interface TicketFlow.
             N'invente jamais un événement, un prix, une disponibilité ou une réservation.
             Si un outil ne renvoie rien, dis-le clairement.
@@ -63,43 +62,66 @@ public class AssistantService {
                 .build();
     }
 
-    public String reply(String subject, String bearerToken, String userMessage) {
-        String system = SYSTEM_PROMPT.formatted(LocalDate.now(clock));
+    public String reply(String subject, String role, String bearerToken, String userMessage) {
+        String system = buildSystemPrompt(role);
         long start = System.currentTimeMillis();
 
         String answer = chat.prompt()
                 .system(system)
                 .user(userMessage)
-                .tools(tools)
+                .tools(tools.toolsForRole(role))
                 .toolContext(Map.of(TicketflowTools.TOKEN_KEY, bearerToken))
-                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, subject))
+                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, subject + ":" + role))
                 .call()
                 .content();
 
-        log.info("assistant.chat subject={} durationMs={}", subject, System.currentTimeMillis() - start);
+        log.info("assistant.chat subject={} role={} durationMs={}", subject, role, System.currentTimeMillis() - start);
         return answer;
     }
 
-    /** Recommandation ponctuelle sans mémoire (pas d'état conversationnel). */
-    public Recommendations recommend(String subject, String bearerToken, String criteria) {
-        String system = SYSTEM_PROMPT.formatted(LocalDate.now(clock));
+    public Recommendations recommend(String subject, String role, String bearerToken, String criteria) {
+        String system = buildSystemPrompt(role);
         long start = System.currentTimeMillis();
 
         Recommendations result = statelessChat.prompt()
                 .system(system)
                 .user("Recommande au plus 3 événements correspondant à : " + criteria)
-                .tools(tools)
+                .tools(tools.toolsForRole(role))
                 .toolContext(Map.of(TicketflowTools.TOKEN_KEY, bearerToken))
                 .call()
                 .entity(Recommendations.class, spec -> spec.validateSchema());
 
-        log.info("assistant.recommendations subject={} durationMs={}", subject, System.currentTimeMillis() - start);
+        log.info("assistant.recommendations subject={} role={} durationMs={}", subject, role, System.currentTimeMillis() - start);
         return result;
     }
 
-    /** Droit à l'oubli : vide l'historique d'un utilisateur donné. */
     public void reset(String subject) {
-        memory.clear(subject);
+        memory.clear(subject + ":CUSTOMER");
+        memory.clear(subject + ":ORGANIZER");
+        memory.clear(subject + ":ADMIN");
         log.info("assistant.reset subject={}", subject);
+    }
+
+    private String buildSystemPrompt(String role) {
+        String roleInstruction = switch (role == null ? "CUSTOMER" : role.toUpperCase()) {
+            case "ORGANIZER" -> """
+                    L'utilisateur connecté a le rôle ORGANIZER (organisateur d'événements).
+                    Tu l'aides à consulter le catalogue des événements, les tarifs et les places restantes.
+                    Un compte ORGANIZER ne peut pas effectuer de réservations clients : s'il demande ses réservations,
+                    indique-lui clairement que la réservation de billets est réservée aux comptes clients (CUSTOMER).
+                    """;
+            case "ADMIN" -> """
+                    L'utilisateur connecté a le rôle ADMIN (administrateur de la plateforme).
+                    Tu l'aides à superviser le catalogue des événements, les capacités et les tarifs.
+                    Un compte ADMIN ne possède pas d'espace de réservation client : s'il demande ses réservations,
+                    indique-lui clairement que la réservation de billets est réservée aux comptes clients (CUSTOMER).
+                    """;
+            default -> """
+                    L'utilisateur connecté a le rôle CUSTOMER (client).
+                    Tu peux chercher des événements, vérifier le nombre de places restantes et
+                    consulter les réservations personnelles de ce client via l'outil myBookings.
+                    """;
+        };
+        return BASE_PROMPT.formatted(LocalDate.now(clock), roleInstruction.trim());
     }
 }
